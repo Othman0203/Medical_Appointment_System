@@ -1,0 +1,28 @@
+# Python
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Django secrets
+.env
+**/.env
+
+# Database
+*.sqlite3
+**/*.sqlite3
+
+# Uploaded files
+media/
+staticfiles/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# IDE
+.vscode/
+.idea/

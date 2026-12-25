@@ -1,3 +1,63 @@
+﻿from django.conf import settings
 from django.db import models
 
-# Create your models here.
+
+class PatientProfile(models.Model):
+
+    class Gender(models.TextChoices):
+        MALE = "MALE", "Male"
+        FEMALE = "FEMALE", "Female"
+        OTHER = "OTHER", "Other"
+
+    class BloodGroup(models.TextChoices):
+        A_POSITIVE = "A+", "A+"
+        A_NEGATIVE = "A-", "A-"
+        B_POSITIVE = "B+", "B+"
+        B_NEGATIVE = "B-", "B-"
+        AB_POSITIVE = "AB+", "AB+"
+        AB_NEGATIVE = "AB-", "AB-"
+        O_POSITIVE = "O+", "O+"
+        O_NEGATIVE = "O-", "O-"
+        UNKNOWN = "UNKNOWN", "Unknown"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="patient_profile"
+    )
+
+    date_of_birth = models.DateField(null=True, blank=True)
+
+    gender = models.CharField(
+        max_length=10,
+        choices=Gender.choices,
+        blank=True
+    )
+
+    cin = models.CharField(
+        max_length=20,
+        unique=True,
+        blank=True
+    )
+
+    address = models.TextField(blank=True)
+
+    emergency_contact = models.CharField(max_length=20, blank=True)
+
+    blood_group = models.CharField(
+        max_length=10,
+        choices=BloodGroup.choices,
+        default=BloodGroup.UNKNOWN
+    )
+
+    allergies = models.TextField(blank=True)
+    chronic_diseases = models.TextField(blank=True)
+    medical_notes = models.TextField(blank=True)
+
+    is_profile_complete = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Patient: {self.user.username}"

@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medical Profile | MEDCARE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+
+        .navbar {
+            background: #14243d;
+            padding: 17px 0;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand span { color: #36c6b0; }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 5px 25px rgba(20,36,61,.06);
+        }
+
+        .page-heading {
+            border-bottom: 1px solid #edf0f5;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-weight: 800;
+            color: #14243d;
+        }
+
+        .section-heading {
+            color: #159b89;
+            font-weight: 700;
+            font-size: 17px;
+            margin: 25px 0 18px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #34445b;
+        }
+
+        .form-control, .form-select {
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid #dfe6ee;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #27b69e;
+            box-shadow: 0 0 0 .2rem rgba(39,182,158,.12);
+        }
+
+        .btn-save {
+            background: #159b89;
+            color: white;
+            padding: 13px 30px;
+            border: 0;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .btn-save:hover {
+            background: #117d70;
+            color: white;
+        }
+
+        .required { color: #dc3545; }
+
+        .info-box {
+            background: #eaf8f5;
+            border-left: 4px solid #27b69e;
+            padding: 15px;
+            border-radius: 8px;
+            color: #315b57;
+        }
+
+        @media(max-width:600px) {
+            .profile-card { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a href="{% url 'patient_dashboard' %}" class="brand">
+            MED<span>CARE</span>
+        </a>
+        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-light">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="page-container">
+    <div class="profile-card">
+
+        <div class="page-heading">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3" style="background:#e4f6f3;color:#159b89;font-size:27px">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+                <div>
+                    <h2 class="mb-1">My Medical Profile</h2>
+                    <p class="text-secondary mb-0">Complete your personal and medical information.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            Please provide accurate information. Your medical profile will be saved securely and reused for future appointments.
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h5 class="section-heading">
+                <i class="bi bi-person me-2"></i>Personal Information
+            </h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" value="{{ user.get_full_name }}" disabled>
+                    <small class="text-secondary">Update your name through your account settings.</small>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-control" value="{{ user.phone|default:'' }}" disabled>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Date of Birth <span class="required">*</span></label>
+                    <input type="date" name="date_of_birth" class="form-control"
+                           value="{{ profile.date_of_birth|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Gender <span class="required">*</span></label>
+                    <select name="gender" class="form-select" required>
+                        <option value="">Select gender</option>
+                        <option value="MALE" {% if profile.gender == "MALE" %}selected{% endif %}>Male</option>
+                        <option value="FEMALE" {% if profile.gender == "FEMALE" %}selected{% endif %}>Female</option>
+                        <option value="OTHER" {% if profile.gender == "OTHER" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">National ID (CIN) <span class="required">*</span></label>
+                    <input type="text" name="cin" class="form-control"
+                           value="{% if profile.cin and not profile.cin|slice:':5' == 'TEMP-' %}{{ profile.cin }}{% endif %}"
+                           placeholder="Example: AB123456" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Emergency Contact</label>
+                    <input type="text" name="emergency_contact" class="form-control"
+                           value="{{ profile.emergency_contact }}"
+                           placeholder="Emergency phone number">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Address <span class="required">*</span></label>
+                    <textarea name="address" class="form-control" rows="2"
+                              placeholder="Your full address" required>{{ profile.address }}</textarea>
+                </div>
+            </div>
+
+            <h5 class="section-heading">
+                <i class="bi bi-heart-pulse me-2"></i>Medical Information
+            </h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Blood Group</label>
+                    <select name="blood_group" class="form-select">
+                        <option value="UNKNOWN">Unknown</option>
+                        {% for value,label in profile.BloodGroup.choices %}
+                            <option value="{{ value }}" {% if profile.blood_group == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Allergies</label>
+                    <textarea name="allergies" class="form-control" rows="2"
+                              placeholder="List any known allergies">{{ profile.allergies }}</textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Chronic Diseases</label>
+                    <textarea name="chronic_diseases" class="form-control" rows="3"
+                              placeholder="Diabetes, hypertension, etc.">{{ profile.chronic_diseases }}</textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Additional Medical Notes</label>
+                    <textarea name="medical_notes" class="form-control" rows="3"
+                              placeholder="Other relevant medical information">{{ profile.medical_notes }}</textarea>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+                <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-circle me-2"></i>Save Medical Profile
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

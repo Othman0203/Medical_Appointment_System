@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reception Dashboard | MEDCARE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * { box-sizing:border-box; }
+        body { margin:0; background:#f4f7fb; font-family:Arial,sans-serif; color:#263449; }
+        .sidebar { width:250px; height:100vh; position:fixed; background:#14243d; color:white; padding:25px 18px; }
+        .brand { font-size:24px; font-weight:800; margin-bottom:40px; padding-left:10px; }
+        .brand span { color:#36c6b0; }
+        .nav-link { color:#b9c6d8; padding:13px 15px; border-radius:9px; margin-bottom:8px; display:block; text-decoration:none; }
+        .nav-link.active,.nav-link:hover { background:#243b5d; color:white; }
+        .nav-link i { margin-right:12px; }
+        .main { margin-left:250px; padding:30px; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; gap:15px; }
+        .welcome { background:linear-gradient(120deg,#167d8d,#27b69e); color:white; border-radius:18px; padding:30px; margin-bottom:25px; }
+        .stat-card,.section-card { background:white; border-radius:15px; padding:23px; box-shadow:0 4px 20px rgba(20,36,61,.05); height:100%; }
+        .stat-icon { width:48px; height:48px; border-radius:12px; display:grid; place-items:center; background:#e4f6f3; color:#159b89; font-size:22px; margin-bottom:15px; }
+        .stat-card h3 { font-size:28px; font-weight:800; }
+        .quick-action { display:flex; align-items:center; gap:13px; padding:15px; border:1px solid #edf0f5; border-radius:12px; margin-bottom:12px; color:#263449; text-decoration:none; }
+        .quick-action:hover { background:#f1faf8; }
+        .quick-action i { font-size:22px; color:#159b89; }
+        .logout-btn { width:100%; border:0; background:#243b5d; color:white; padding:12px; border-radius:9px; margin-top:30px; }
+        @media(max-width:850px) {
+            .sidebar { width:70px; padding:20px 10px; }
+            .brand { font-size:15px; padding:0; text-align:center; }
+            .nav-link { text-align:center; font-size:0; }
+            .nav-link i { font-size:20px; margin:0; }
+            .main { margin-left:70px; padding:18px; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">MED<span>CARE</span></div>
+    <a href="{% url 'reception_dashboard' %}" class="nav-link active"><i class="bi bi-grid"></i> Dashboard</a>
+    <a href="#" class="nav-link"><i class="bi bi-people"></i> Patients</a>
+    <a href="#" class="nav-link"><i class="bi bi-person-plus"></i> Register Patient</a>
+    <a href="#" class="nav-link"><i class="bi bi-calendar-check"></i> Appointments</a>
+    <a href="#" class="nav-link"><i class="bi bi-calendar-plus"></i> New Appointment</a>
+    <a href="#" class="nav-link"><i class="bi bi-person-badge"></i> Doctors</a>
+    <a href="#" class="nav-link"><i class="bi bi-bell"></i> Notifications</a>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn"><i class="bi bi-box-arrow-left"></i> Logout</button>
+    </form>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div>
+            <h3 class="fw-bold mb-1">Reception Dashboard</h3>
+            <p class="text-secondary mb-0">Manage patients and appointments.</p>
+        </div>
+        <div class="text-end">
+            <div class="fw-bold">{{ user.get_full_name|default:user.username }}</div>
+            <small class="text-secondary">Receptionist</small>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+        <p class="mb-0">Your reception workspace is ready. Coordinate appointments and assist patients.</p>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+                <h3>--</h3><p class="text-secondary mb-0">Total Patients</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+                <h3>--</h3><p class="text-secondary mb-0">Appointments Today</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-clock"></i></div>
+                <h3>--</h3><p class="text-secondary mb-0">Pending Requests</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+                <h3>--</h3><p class="text-secondary mb-0">Available Doctors</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="section-card">
+                <h5 class="fw-bold mb-3">Today's Appointments</h5>
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar2-x text-secondary" style="font-size:45px"></i>
+                    <p class="text-secondary mt-3 mb-1">No appointment data available yet.</p>
+                    <small class="text-secondary">Today's appointments will appear here.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="section-card">
+                <h5 class="fw-bold mb-3">Quick Actions</h5>
+                <a href="#" class="quick-action">
+                    <i class="bi bi-person-plus"></i>
+                    <div><strong>Register New Patient</strong><div class="small text-secondary">Create a patient account</div></div>
+                </a>
+                <a href="#" class="quick-action">
+                    <i class="bi bi-calendar-plus"></i>
+                    <div><strong>Book Appointment</strong><div class="small text-secondary">Schedule a new appointment</div></div>
+                </a>
+                <a href="#" class="quick-action">
+                    <i class="bi bi-people"></i>
+                    <div><strong>Manage Patients</strong><div class="small text-secondary">Search and view patients</div></div>
+                </a>
+                <a href="#" class="quick-action">
+                    <i class="bi bi-calendar-check"></i>
+                    <div><strong>Manage Appointments</strong><div class="small text-secondary">Review appointment requests</div></div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-secondary mt-4 small">© 2026 MEDCARE — Medical Appointment System</footer>
+</main>
+</body>
+</html>
